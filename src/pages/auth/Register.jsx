@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
 import authApi from "../../services/authApi";
+import PasswordChecklist from "../../components/common/PasswordChecklist";
+import { getErrorMessage, getFieldErrors } from "../../utils/apiError";
+import { getEmailError, getPasswordError } from "../../utils/validation";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -11,8 +14,12 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const setFieldError = (field, message) =>
+    setFieldErrors((prev) => ({ ...prev, [field]: message }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -21,37 +28,29 @@ const Register = () => {
     setSuccess("");
 
     // =====================================================
-    // FRONTEND VALIDATION
+    // FRONTEND VALIDATION (same rules and messages as the API)
     // =====================================================
 
-    if (!email.trim()) {
-      setError("Email is required.");
-      return;
-    }
+    const errors = {
+      email: getEmailError(email),
+      password: getPasswordError(password),
+      confirmPassword: !confirmPassword
+        ? "Please confirm your password."
+        : password !== confirmPassword
+          ? "Passwords do not match."
+          : "",
+    };
+    setFieldErrors(errors);
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+    if (errors.email || errors.password || errors.confirmPassword) {
+      setError("Please fix the highlighted fields.");
       return;
     }
 
     setLoading(true);
 
     try {
-      // ===================================================
-      // REGISTER
-      // ===================================================
-
-      const message = await authApi.register(
-        email.trim(),
-        password
-      );
-
-      console.log("Registration successful:", message);
+      const message = await authApi.register(email.trim(), password);
 
       setSuccess(
         typeof message === "string"
@@ -59,34 +58,20 @@ const Register = () => {
           : "Registration successful. Please check your email to verify your account."
       );
 
-      // Clear form
       setEmail("");
       setPassword("");
       setConfirmPassword("");
+      setFieldErrors({});
+    } catch (err) {
+      // Backend sends { message, messages: { email, password } }
+      setFieldErrors(getFieldErrors(err));
 
-    } catch (error) {
-      console.error("Registration failed:", error);
-
-      // ===================================================
-      // BACKEND ERROR HANDLING
-      // ===================================================
-
-      if (error.response?.data?.message) {
-        setError(error.response.data.message);
-      } else if (typeof error.response?.data === "string") {
-        setError(error.response.data);
-      } else if (error.response?.status === 409) {
-        setError("Email already exists.");
-      } else if (error.response?.status === 400) {
-        setError(
-          "Please check your email and password and try again."
-        );
+      if (err.response?.status === 409) {
+        setFieldError("email", "An account with this email already exists.");
+        setError("An account with this email already exists.");
       } else {
-        setError(
-          "Registration failed. Please try again."
-        );
+        setError(getErrorMessage(err, "Registration failed. Please try again."));
       }
-
     } finally {
       setLoading(false);
     }
@@ -193,7 +178,7 @@ const Register = () => {
                 ================================================== */}
 
                 {!success && (
-                  <form onSubmit={handleSubmit}>
+                  <form onSubmit={handleSubmit} noValidate>
 
                     {/* =============================================
                         EMAIL
@@ -208,7 +193,7 @@ const Register = () => {
                         Email
                       </label>
 
-                      <div className="input-group">
+                      <div className="input-group has-validation">
 
                         <span className="input-group-text">
                           <i className="bi bi-envelope"></i>
@@ -217,16 +202,26 @@ const Register = () => {
                         <input
                           id="email"
                           type="email"
-                          className="form-control"
-                          placeholder="Enter your email"
+                          className={`form-control ${fieldErrors.email ? "is-invalid" : ""}`}
+                          placeholder="name@company.com"
                           value={email}
-                          onChange={(e) =>
-                            setEmail(e.target.value)
-                          }
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            if (fieldErrors.email) setFieldError("email", getEmailError(e.target.value));
+                          }}
+                          onBlur={() => email && setFieldError("email", getEmailError(email))}
                           disabled={loading}
                           autoComplete="email"
+                          aria-invalid={!!fieldErrors.email}
+                          aria-describedby="email-error"
                           required
                         />
+
+                        {fieldErrors.email && (
+                          <div id="email-error" className="invalid-feedback">
+                            {fieldErrors.email}
+                          </div>
+                        )}
 
                       </div>
 
@@ -245,7 +240,7 @@ const Register = () => {
                         Password
                       </label>
 
-                      <div className="input-group">
+                      <div className="input-group has-validation">
 
                         <span className="input-group-text">
                           <i className="bi bi-lock"></i>
@@ -254,23 +249,29 @@ const Register = () => {
                         <input
                           id="password"
                           type="password"
-                          className="form-control"
-                          placeholder="Enter your password"
+                          className={`form-control ${fieldErrors.password ? "is-invalid" : ""}`}
+                          placeholder="Create a strong password"
                           value={password}
-                          onChange={(e) =>
-                            setPassword(e.target.value)
-                          }
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            if (fieldErrors.password) setFieldError("password", getPasswordError(e.target.value));
+                          }}
                           disabled={loading}
                           autoComplete="new-password"
-                          minLength={8}
+                          aria-invalid={!!fieldErrors.password}
+                          aria-describedby="password-rules password-error"
                           required
                         />
 
+                        {fieldErrors.password && (
+                          <div id="password-error" className="invalid-feedback">
+                            {fieldErrors.password}
+                          </div>
+                        )}
+
                       </div>
 
-                      <div className="form-text">
-                        Password must be at least 8 characters.
-                      </div>
+                      <PasswordChecklist id="password-rules" password={password} />
 
                     </div>
 
@@ -287,7 +288,7 @@ const Register = () => {
                         Confirm Password
                       </label>
 
-                      <div className="input-group">
+                      <div className="input-group has-validation">
 
                         <span className="input-group-text">
                           <i className="bi bi-lock-fill"></i>
@@ -296,19 +297,37 @@ const Register = () => {
                         <input
                           id="confirmPassword"
                           type="password"
-                          className="form-control"
+                          className={`form-control ${fieldErrors.confirmPassword ? "is-invalid" : ""}`}
                           placeholder="Confirm your password"
                           value={confirmPassword}
-                          onChange={(e) =>
-                            setConfirmPassword(e.target.value)
-                          }
+                          onChange={(e) => {
+                            setConfirmPassword(e.target.value);
+                            if (fieldErrors.confirmPassword) {
+                              setFieldError("confirmPassword",
+                                e.target.value === password ? "" : "Passwords do not match.");
+                            }
+                          }}
                           disabled={loading}
                           autoComplete="new-password"
-                          minLength={8}
+                          aria-invalid={!!fieldErrors.confirmPassword}
+                          aria-describedby="confirm-error"
                           required
                         />
 
+                        {fieldErrors.confirmPassword && (
+                          <div id="confirm-error" className="invalid-feedback">
+                            {fieldErrors.confirmPassword}
+                          </div>
+                        )}
+
                       </div>
+
+                      {confirmPassword && !fieldErrors.confirmPassword && (
+                        <div className={`small mt-1 ${confirmPassword === password ? "text-success" : "text-danger"}`}>
+                          <i className={`bi ${confirmPassword === password ? "bi-check-circle-fill" : "bi-x-circle"} me-1`}></i>
+                          {confirmPassword === password ? "Passwords match" : "Passwords do not match yet"}
+                        </div>
+                      )}
 
                     </div>
 

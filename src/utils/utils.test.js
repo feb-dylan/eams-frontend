@@ -44,7 +44,10 @@ describe("format", () => {
   it("counts days until a date", () => {
     const inFive = new Date();
     inFive.setDate(inFive.getDate() + 5);
-    expect(daysUntil(inFive.toISOString().slice(0, 10))).toBe(5);
+    // local date (toISOString() is UTC: before 06:30 in Myanmar it is still "yesterday")
+    const pad = (n) => String(n).padStart(2, "0");
+    const local = `${inFive.getFullYear()}-${pad(inFive.getMonth() + 1)}-${pad(inFive.getDate())}`;
+    expect(daysUntil(local)).toBe(5);
     expect(daysUntil(null)).toBeNull();
   });
 });

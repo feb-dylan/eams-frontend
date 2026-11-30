@@ -4,7 +4,7 @@ const damageApi = {
   /** { assetId, description } - the reporter is the logged-in employee. */
   createDamageReport: async (data) => (await api.post("/api/damage", data)).data,
 
-  /** Up to 5 images. Starts AI triage on the server when AI is configured. */
+  /** Up to 5 images. */
   uploadPhotos: async (id, files, onProgress) => {
     const formData = new FormData();
     files.forEach((file) => formData.append("files", file));
@@ -12,8 +12,6 @@ const damageApi = {
       onUploadProgress: (e) => onProgress?.(e.total ? Math.round((e.loaded * 100) / e.total) : 0),
     })).data;
   },
-
-  runAiTriage: async (id) => (await api.post(`/api/damage/${id}/ai-triage`)).data,
 
   getMyDamageReports: async () => (await api.get("/api/damage/my")).data,
 

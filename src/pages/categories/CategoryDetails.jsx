@@ -161,6 +161,24 @@ const CategoryDetails = () => {
             </div>
           </div>
 
+          <div className="row mt-3">
+            <div className="col-md-3 fw-bold">
+              Specification fields
+            </div>
+
+            <div className="col-md-9">
+              {category.specFields?.length ? (
+                <div className="d-flex flex-wrap gap-1">
+                  {category.specFields.map((field) => (
+                    <span key={field} className="badge rounded-pill text-bg-light border">{field}</span>
+                  ))}
+                </div>
+              ) : (
+                <span className="text-muted">None yet - edit the category to add fields like CPU or RAM</span>
+              )}
+            </div>
+          </div>
+
         </div>
       </div>
 

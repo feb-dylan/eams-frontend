@@ -190,6 +190,35 @@ const AssetDetails = () => {
             </div>
           </div>
 
+          <div className="card shadow-sm border-0 mb-4">
+            <div className="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 className="mb-0"><i className="bi bi-cpu me-2"></i>Specifications</h5>
+              {asset.specifications?.length > 0 && (
+                <span className="badge text-bg-light">{asset.specifications.length} details</span>
+              )}
+            </div>
+            {asset.specifications?.length > 0 ? (
+              <div className="table-responsive">
+                <table className="table table-sm table-striped mb-0 align-middle">
+                  <tbody>
+                    {asset.specifications.map((spec) => (
+                      <tr key={spec.label}>
+                        <th scope="row" className="text-muted fw-semibold ps-3" style={{ width: "35%" }}>
+                          {spec.label}
+                        </th>
+                        <td>{spec.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="card-body text-muted small">
+                No specifications recorded yet. Edit the asset to add details such as CPU, RAM or storage.
+              </div>
+            )}
+          </div>
+
           <HealthGauge health={health} />
 
           {isStaff && (

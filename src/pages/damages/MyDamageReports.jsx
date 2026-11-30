@@ -61,7 +61,7 @@ const MyDamageReports = () => {
         setProgress(0);
         await damageApi.uploadPhotos(report.id, photos, setProgress);
       }
-      toast.success(photos.length ? "Damage reported. The AI assessment is running." : "Damage reported.");
+      toast.success("Damage reported.");
       navigate(`/damage/${report.id}`);
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to submit the damage report."));
@@ -150,7 +150,6 @@ const MyDamageReports = () => {
                         <div className="small text-muted text-truncate">{r.description}</div>
                         <div className="small text-muted">
                           {formatDateTime(r.reportedDate)}
-                          {r.aiSeverity && <> · AI: <StatusBadge value={r.aiSeverity} /></>}
                         </div>
                       </div>
                     </Link>

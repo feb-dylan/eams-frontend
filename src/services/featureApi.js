@@ -17,6 +17,8 @@ export const insightsApi = {
     (await api.get("/api/insights/replacement-candidates", { params: { limit } })).data,
   assetHealth: async () => (await api.get("/api/insights/asset-health")).data,
   idleAssets: async (days = 90) => (await api.get("/api/insights/idle-assets", { params: { days } })).data,
+  /** The rows behind one card: book-value | repair-spend | money-at-risk | purchases-avoided */
+  breakdown: async (metric) => (await api.get(`/api/insights/breakdown/${metric}`)).data,
   waitingRequests: async (assetId) =>
     (await api.get(`/api/insights/idle-assets/${assetId}/waiting-requests`)).data,
   /** Admin only: ask the managers to approve a pending request this idle asset could fill. */
@@ -25,7 +27,7 @@ export const insightsApi = {
 };
 
 export const assistantApi = {
-  /** { assistantEnabled, damageTriageEnabled } */
+  /** { assistantEnabled } */
   status: async () => (await api.get("/api/assistant/status")).data,
   /** { answer, toolsUsed, aiEnabled } */
   ask: async (question) => (await api.post("/api/assistant/ask", { question })).data,
@@ -37,6 +39,8 @@ export const userApi = {
   /** Returns { user, inviteLink } */
   invite: async (email, role) => (await api.post("/api/users/invite", { email, role })).data,
   update: async (id, changes) => (await api.patch(`/api/users/${id}`, changes)).data,
+  /** New invitation link for a user who has not set a password yet. Returns { user, inviteLink } */
+  newInviteLink: async (id) => (await api.post(`/api/users/${id}/invite-link`)).data,
 };
 
 export const auditApi = {

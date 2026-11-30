@@ -14,6 +14,9 @@ const authApi = {
 
   forgotPassword: async (email) => (await api.post("/api/auth/forgot-password", { email })).data,
 
+  /** { email, role, invite, expiresAt } for a reset / invitation link (shows the locked email). */
+  linkInfo: async (token) => (await api.get("/api/auth/link-info", { params: { token } })).data,
+
   /** Used for both "forgot password" and invitation links. */
   resetPassword: async (token, newPassword) =>
     (await api.post("/api/auth/reset-password", { token, newPassword })).data,

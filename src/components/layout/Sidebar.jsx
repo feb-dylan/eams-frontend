@@ -145,6 +145,12 @@ const NAV_SECTIONS = [
         icon: "bi-journal-text",
         roles: ["ADMIN"],
       },
+      {
+        to: "/help",
+        label: "How it works",
+        icon: "bi-question-circle",
+        roles: ["ADMIN", "MANAGER"],
+      },
     ],
   },
   {

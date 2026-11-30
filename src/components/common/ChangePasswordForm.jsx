@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { getErrorMessage } from "../../utils/apiError";
+import { getPasswordError } from "../../utils/validation";
+import PasswordChecklist from "./PasswordChecklist";
 
 const ChangePasswordForm = ({ onSubmit, loading = false }) => {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -28,8 +30,9 @@ const ChangePasswordForm = ({ onSubmit, loading = false }) => {
       return;
     }
 
-    if (newPassword.length < 8) {
-      setError("New password must be at least 8 characters.");
+    const problem = getPasswordError(newPassword);
+    if (problem) {
+      setError(problem.replace(/^Password/, "New password"));
       return;
     }
 
@@ -111,7 +114,7 @@ const ChangePasswordForm = ({ onSubmit, loading = false }) => {
             ></i>
           </button>
         </div>
-        <div className="form-text">Minimum 8 characters.</div>
+        <PasswordChecklist password={newPassword} />
       </div>
 
       <div className="mb-3">

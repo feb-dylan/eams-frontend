@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { DEMO_MODE, DEMO_PASSWORD } from "../../config";
-import { getErrorMessage } from "../../utils/apiError";
+import { getErrorMessage, getFieldErrors } from "../../utils/apiError";
+import { getEmailError } from "../../utils/validation";
 
 const DEMO_ACCOUNTS = [
   { email: "admin@eams.demo", label: "Admin", icon: "bi-shield-lock" },
@@ -21,10 +22,12 @@ const Login = () => {
   const [params] = useSearchParams();
   const { login } = useAuth();
 
-  const [email, setEmail] = useState("");
+  // Pre-filled after activating an invitation (/login?email=...)
+  const [email, setEmail] = useState(() => params.get("email") || "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
   const expired = params.get("expired") === "1";
@@ -32,11 +35,13 @@ const Login = () => {
 
   const doLogin = async (loginEmail, loginPassword) => {
     setError("");
+    setFieldErrors({});
     setLoading(true);
     try {
       await login(loginEmail, loginPassword);
       navigate(next, { replace: true });
     } catch (err) {
+      setFieldErrors(getFieldErrors(err));
       setError(getErrorMessage(err, "Invalid email or password."));
     } finally {
       setLoading(false);
@@ -45,6 +50,18 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    // Only the email FORMAT is checked here. Whether the account exists or the
+    // password is right stays a generic "Invalid email or password" on purpose,
+    // so nobody can find out which emails are registered.
+    const errors = {
+      email: getEmailError(email),
+      password: password ? "" : "Password is required.",
+    };
+    if (errors.email || errors.password) {
+      setFieldErrors(errors);
+      setError("");
+      return;
+    }
     doLogin(email.trim(), password);
   };
 
@@ -71,25 +88,47 @@ const Login = () => {
                 )}
                 {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                   <div className="mb-3">
                     <label htmlFor="email" className="form-label fw-semibold">Email</label>
-                    <input id="email" type="email" className="form-control" value={email}
-                           onChange={(e) => setEmail(e.target.value)} autoComplete="email"
-                           disabled={loading} required />
+                    <input id="email" type="email"
+                           className={`form-control ${fieldErrors.email ? "is-invalid" : ""}`}
+                           value={email} placeholder="name@company.com"
+                           onChange={(e) => {
+                             setEmail(e.target.value);
+                             if (fieldErrors.email) {
+                               setFieldErrors((f) => ({ ...f, email: getEmailError(e.target.value) }));
+                             }
+                           }}
+                           autoComplete="email" disabled={loading} required
+                           aria-invalid={!!fieldErrors.email} aria-describedby="login-email-error" />
+                    {fieldErrors.email && (
+                      <div id="login-email-error" className="invalid-feedback">{fieldErrors.email}</div>
+                    )}
                   </div>
 
                   <div className="mb-2">
                     <label htmlFor="password" className="form-label fw-semibold">Password</label>
-                    <div className="input-group">
-                      <input id="password" type={showPassword ? "text" : "password"} className="form-control"
-                             value={password} onChange={(e) => setPassword(e.target.value)}
-                             autoComplete="current-password" disabled={loading} required />
+                    <div className="input-group has-validation">
+                      <input id="password" type={showPassword ? "text" : "password"}
+                             className={`form-control ${fieldErrors.password ? "is-invalid" : ""}`}
+                             value={password}
+                             onChange={(e) => {
+                               setPassword(e.target.value);
+                               if (fieldErrors.password && e.target.value) {
+                                 setFieldErrors((f) => ({ ...f, password: "" }));
+                               }
+                             }}
+                             autoComplete="current-password" disabled={loading} required
+                             aria-invalid={!!fieldErrors.password} aria-describedby="login-password-error" />
                       <button type="button" className="btn btn-outline-secondary"
                               onClick={() => setShowPassword((v) => !v)}
                               aria-label={showPassword ? "Hide password" : "Show password"}>
                         <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
                       </button>
+                      {fieldErrors.password && (
+                        <div id="login-password-error" className="invalid-feedback">{fieldErrors.password}</div>
+                      )}
                     </div>
                   </div>
 

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import damageApi from "../../services/damageApi";
-import AiTriageCard from "../../components/ai/AiTriageCard";
 import PhotoPicker from "../../components/damages/PhotoPicker";
 import StatusBadge from "../../components/common/StatusBadge";
 import DetailRow from "../../components/common/DetailRow";
@@ -56,25 +55,6 @@ const DamageDetails = () => {
     load();
   }, [load]);
 
-  // While the AI is working, check again every 3 seconds (max ~2 minutes).
-  useEffect(() => {
-    if (report?.aiStatus !== "PENDING") return undefined;
-    let tries = 0;
-    const timer = setInterval(async () => {
-      tries += 1;
-      try {
-        const fresh = await damageApi.getDamageReportById(id);
-        if (fresh.aiStatus !== "PENDING" || tries > 40) {
-          setReport(fresh);
-          clearInterval(timer);
-        }
-      } catch {
-        clearInterval(timer);
-      }
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [report?.aiStatus, id]);
-
   const update = async (e) => {
     e.preventDefault();
     setBusy(true);
@@ -97,17 +77,6 @@ const DamageDetails = () => {
       toast.success("Photos added.");
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to upload photos."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const rerunAi = async () => {
-    setBusy(true);
-    try {
-      setReport(await damageApi.runAiTriage(id));
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not start the AI assessment."));
     } finally {
       setBusy(false);
     }
@@ -142,8 +111,6 @@ const DamageDetails = () => {
 
       <div className="row g-4">
         <div className="col-lg-7">
-          <AiTriageCard report={report} canRerun={canManage && photos.length > 0} onRerun={rerunAi} busy={busy} />
-
           <div className="card shadow-sm border-0 mb-4">
             <div className="card-header bg-white"><h5 className="mb-0">Details</h5></div>
             <div className="card-body">

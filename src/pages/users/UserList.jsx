@@ -3,7 +3,8 @@ import { userApi } from "../../services/featureApi";
 import PageLoader from "../../components/common/PageLoader";
 import { useConfirm, useToast } from "../../components/common/Feedback";
 import { useAuth } from "../../context/AuthContext";
-import { getErrorMessage } from "../../utils/apiError";
+import { getErrorMessage, getFieldErrors } from "../../utils/apiError";
+import { getEmailError } from "../../utils/validation";
 import { formatDate } from "../../utils/format";
 
 const ROLES = ["ADMIN", "MANAGER", "EMPLOYEE", "TECHNICIAN"];
@@ -18,8 +19,10 @@ const UserList = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [role, setRole] = useState("TECHNICIAN");
   const [inviteLink, setInviteLink] = useState("");
+  const [inviteFor, setInviteFor] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -38,15 +41,21 @@ const UserList = () => {
 
   const invite = async (e) => {
     e.preventDefault();
+    const problem = getEmailError(email);
+    setEmailError(problem);
+    if (problem) return;
+
     setBusy(true);
     setInviteLink("");
     try {
       const result = await userApi.invite(email.trim(), role);
       setInviteLink(result.inviteLink);
+      setInviteFor(result.user.email);
       toast.success(`Invitation created for ${result.user.email}.`);
       setEmail("");
       await load();
     } catch (err) {
+      setEmailError(getFieldErrors(err).email || "");
       toast.error(getErrorMessage(err, "Failed to invite the user."));
     } finally {
       setBusy(false);
@@ -61,6 +70,18 @@ const UserList = () => {
       await load();
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to update the user."));
+    }
+  };
+
+  const newLink = async (user) => {
+    try {
+      const result = await userApi.newInviteLink(user.id);
+      setInviteLink(result.inviteLink);
+      setInviteFor(user.email);
+      toast.success(`New invitation link for ${user.email}. The old link no longer works.`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not create a new link."));
     }
   };
 
@@ -86,11 +107,19 @@ const UserList = () => {
 
       <div className="card border-0 shadow-sm mb-4">
         <div className="card-body">
-          <form className="row g-2 align-items-end" onSubmit={invite}>
+          <form className="row g-2 align-items-start" onSubmit={invite} noValidate>
             <div className="col-md-6">
               <label className="form-label" htmlFor="invite-email">Email</label>
-              <input id="invite-email" type="email" className="form-control" value={email}
-                     onChange={(e) => setEmail(e.target.value)} required disabled={busy} />
+              <input id="invite-email" type="email"
+                     className={`form-control ${emailError ? "is-invalid" : ""}`}
+                     value={email} placeholder="name@company.com"
+                     onChange={(e) => {
+                       setEmail(e.target.value);
+                       if (emailError) setEmailError(getEmailError(e.target.value));
+                     }}
+                     required disabled={busy}
+                     aria-invalid={!!emailError} aria-describedby="invite-email-error" />
+              {emailError && <div id="invite-email-error" className="invalid-feedback">{emailError}</div>}
             </div>
             <div className="col-md-3">
               <label className="form-label" htmlFor="invite-role">Role</label>
@@ -99,6 +128,7 @@ const UserList = () => {
               </select>
             </div>
             <div className="col-md-3">
+              <div className="form-label invisible d-none d-md-block" aria-hidden="true">&nbsp;</div>
               <button type="submit" className="btn btn-primary w-100" disabled={busy || !email.trim()}>
                 <i className="bi bi-envelope-plus me-1"></i> Send invite
               </button>
@@ -107,7 +137,11 @@ const UserList = () => {
 
           {inviteLink && (
             <div className="alert alert-success mt-3 mb-0">
-              <div className="mb-2">Invitation link (valid 7 days). It was emailed if mail is configured - you can also share it:</div>
+              <div className="mb-2">
+                <strong>Invitation link for {inviteFor}</strong> (valid 7 days, works once).
+                Email sending is off, so copy this link and send it to them (or open it in another
+                browser to test). Their email is locked and their role is the one you chose.
+              </div>
               <div className="input-group">
                 <input className="form-control" value={inviteLink} readOnly aria-label="Invitation link"
                        onFocus={(e) => e.target.select()} />
@@ -141,10 +175,19 @@ const UserList = () => {
                     </td>
                     <td className="small text-muted">{formatDate(u.createdAt)}</td>
                     <td>
-                      {u.enabled ? <span className="badge bg-success">Active</span>
-                        : <span className="badge bg-secondary">Disabled</span>}
+                      {!u.enabled ? <span className="badge bg-secondary">Disabled</span>
+                        : u.activated ? <span className="badge bg-success">Active</span>
+                          : <span className="badge bg-warning text-dark" title="Has not opened the invitation link yet">
+                              Invite pending
+                            </span>}
                     </td>
-                    <td className="text-end">
+                    <td className="text-end text-nowrap">
+                      {!self && u.enabled && !u.activated && (
+                        <button className="btn btn-sm btn-outline-primary me-2" onClick={() => newLink(u)}
+                                title="Create a new invitation link (the old one stops working)">
+                          <i className="bi bi-link-45deg"></i> New link
+                        </button>
+                      )}
                       {!self && (
                         <button className={`btn btn-sm ${u.enabled ? "btn-outline-danger" : "btn-outline-success"}`}
                                 onClick={() => update(u, { enabled: !u.enabled },

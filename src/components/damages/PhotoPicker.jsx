@@ -44,7 +44,7 @@ const PhotoPicker = ({ files, onChange, disabled }) => {
       <label className="form-label" htmlFor="damage-photos">Photos (up to {MAX_FILES})</label>
       <input id="damage-photos" type="file" className="form-control" accept={TYPES.join(",")}
              capture="environment" multiple onChange={add} disabled={disabled || files.length >= MAX_FILES} />
-      <div className="form-text">On a phone this opens the camera. A clear photo helps the AI assessment.</div>
+      <div className="form-text">On a phone this opens the camera. A clear photo helps the technician.</div>
       {error && <div className="text-danger small mt-1">{error}</div>}
 
       {previews.length > 0 && (

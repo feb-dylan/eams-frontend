@@ -3,7 +3,7 @@
 React 19 · Vite · React Router · Bootstrap 5 · Recharts
 
 Web app for managing company assets: requests and approvals, assignments, damage reports with
-photos and AI assessment, maintenance, QR scanning, stock-take audits, insights and live notifications.
+photos, maintenance, QR scanning, stock-take audits, insights and live notifications.
 Works with the [EAMS backend](../eams-backend).
 
 ## Getting started
@@ -59,7 +59,7 @@ production frontend and (Public) a free HTTPS Cloudflare tunnel. Stop it with `.
 | Asset list with combined filters, QR labels (PDF), health score, lifecycle timeline | `/assets`, `/assets/:id` |
 | **Scan a QR sticker** → mobile page with the actions this user may take | `/a/:assetCode`, `/scan` |
 | Requests (specific asset or "any item of a category"), approval, assignment | `/requests`, `/requests/pending`, `/requests/approved` |
-| Damage reports with camera photos and **AI assessment** | `/damage`, `/damage/:id` |
+| Damage reports with camera photos | `/damage`, `/damage/:id` |
 | Technician job board | `/maintenance/my` |
 | **Insights**: replace-soon list, money at risk, idle assets, warranties | `/insights` |
 | **Ask EAMS** AI assistant (admin / manager, when AI is configured on the backend) | button bottom-right |
@@ -78,7 +78,7 @@ src/
   services/            API clients (one per backend area); api.js = shared axios instance
   components/
     common/            StatusBadge, DetailRow, PageLoader, Feedback (toasts + confirm), ErrorBoundary
-    ai/                AiTriageCard, AskEamsDrawer, Markdown (safe renderer)
+    ai/                AskEamsDrawer, Markdown (safe renderer)
     assets/            AssetForm, HealthGauge, AssetTimeline
     ...
   pages/               one folder per area

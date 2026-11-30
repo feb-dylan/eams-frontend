@@ -57,6 +57,7 @@ const UserList = lazy(() => import("../pages/users/UserList"));
 const AuditList = lazy(() => import("../pages/audits/AuditList"));
 const AuditDetails = lazy(() => import("../pages/audits/AuditDetails"));
 const AuditLog = lazy(() => import("../pages/audits/AuditLog"));
+const HowItWorks = lazy(() => import("../pages/help/HowItWorks"));
 const Notifications = lazy(() => import("../pages/notifications/Notifications"));
 const Profile = lazy(() => import("../pages/profile/Profile"));
 
@@ -146,6 +147,7 @@ const AppRoutes = () => (
           <Route path="/audits" element={guard(ADMIN_TECH, <AuditList />)} />
           <Route path="/audits/:id" element={guard(ADMIN_TECH, <AuditDetails />)} />
           <Route path="/audit-log" element={guard(ADMIN, <AuditLog />)} />
+          <Route path="/help" element={guard(ADMIN_MANAGER, <HowItWorks />)} />
 
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<Profile />} />
