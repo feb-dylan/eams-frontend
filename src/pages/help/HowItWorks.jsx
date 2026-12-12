@@ -80,15 +80,17 @@ const HowItWorks = () => {
 
       <Section id="health-score" title="Health score (0-100)">
         <p>Every asset starts at <strong>100</strong>. Points are taken away for 4 things:</p>
-        <table className="table table-sm">
-          <thead className="table-light"><tr><th>Reason</th><th>Points taken away</th></tr></thead>
-          <tbody>
-            <tr><td>Age</td><td>(age / expected lifespan) x 40, at most 40</td></tr>
-            <tr><td>Number of repairs</td><td>6 per repair, at most 30 (5 repairs)</td></tr>
-            <tr><td>Repair cost</td><td>(repair cost / purchase price) x 30, at most 30</td></tr>
-            <tr><td>Open damage (status Damaged or Under maintenance)</td><td>10</td></tr>
-          </tbody>
-        </table>
+        <div className="table-responsive">
+          <table className="table table-sm">
+            <thead className="table-light"><tr><th>Reason</th><th>Points taken away</th></tr></thead>
+            <tbody>
+              <tr><td>Age</td><td>(age / expected lifespan) x 40, at most 40</td></tr>
+              <tr><td>Number of repairs</td><td>6 per repair, at most 30 (5 repairs)</td></tr>
+              <tr><td>Repair cost</td><td>(repair cost / purchase price) x 30, at most 30</td></tr>
+              <tr><td>Open damage (status Damaged or Under maintenance)</td><td>10</td></tr>
+            </tbody>
+          </table>
+        </div>
         <ul>
           <li><strong>Age</strong> is counted in whole months from the purchase date (or from when the asset was added, if there is no purchase date).</li>
           <li><strong>Expected lifespan</strong> comes from the asset's category (Categories page). Without a category: 48 months.</li>

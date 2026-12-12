@@ -67,6 +67,40 @@ body {
   padding: 0;
 }
 
+/* Keep absolutely positioned children (e.g. .visually-hidden labels in table
+   headers) inside the scroll box, otherwise they widen the page on phones. */
+.table-responsive {
+  position: relative;
+}
+
+/* Floating "Ask EAMS" button */
+.ask-eams-fab {
+  right: 24px;
+  bottom: 24px;
+  z-index: 1040;
+}
+
+/* Phones: round icon-only button, and room at the bottom so it never hides content */
+@media (max-width: 575.98px) {
+  .ask-eams-fab {
+    right: 16px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ask-eams-fab .bi {
+    margin: 0 !important;
+    font-size: 1.35rem;
+  }
+  .app-main {
+    padding-bottom: 76px;
+  }
+}
+
 /* =========================================================
    SIDEBAR
    ========================================================= */

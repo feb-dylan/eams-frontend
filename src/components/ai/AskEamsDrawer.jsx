@@ -47,10 +47,10 @@ const AskEamsDrawer = () => {
 
   return (
     <>
-      <button type="button" className="btn btn-primary rounded-pill shadow position-fixed px-3 py-2"
-              style={{ right: 24, bottom: 24, zIndex: 1040 }} onClick={() => setOpen(true)}
-              aria-label="Open Ask EAMS assistant">
-        <i className="bi bi-stars me-1"></i> Ask EAMS
+      <button type="button" className="btn btn-primary rounded-pill shadow position-fixed px-3 py-2 ask-eams-fab"
+              onClick={() => setOpen(true)} aria-label="Open Ask EAMS assistant">
+        <i className="bi bi-stars me-1" aria-hidden="true"></i>
+        <span className="d-none d-sm-inline">Ask EAMS</span>
       </button>
 
       {open && (
